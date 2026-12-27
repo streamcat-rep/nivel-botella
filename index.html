@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src data:; connect-src wss://vf626416.aka.eu-central-1.emqxsl.com:8084; base-uri 'none'; form-action 'none'">
+<title>Nivel de la botella</title>
+<style>
+:root{color-scheme:light dark;--fondo:light-dark(#fff,#071a26);--tinta:light-dark(#08263a,#e8f4fb);--suave:light-dark(#4b6677,#9dbccd);--linea:light-dark(#c4d6e0,#24465a);--agua:light-dark(#0a84c9,#1f9be0);--aviso:light-dark(#b3380a,#ff9a6b)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:var(--fondo);color:var(--tinta);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:960px;margin:auto;padding:24px 16px 40px}
+header{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between;align-items:baseline}
+h1{font-size:26px;line-height:1.1;margin:0}
+h2{font-size:17px;margin:32px 0 8px}
+#estado{color:var(--suave)}
+.aviso{color:var(--aviso)!important;font-weight:600}
+form{max-width:360px;margin:40px auto;display:grid;gap:14px}
+label{display:grid;gap:4px}
+label.fila{display:flex;gap:10px;align-items:center}
+input:not([type=checkbox]){font:inherit;padding:10px 12px;border:1px solid var(--linea);border-radius:8px;background:transparent;color:inherit}
+input[type=checkbox]{width:20px;height:20px}
+button{font:inherit;min-height:44px;padding:8px 18px;border:0;border-radius:8px;background:var(--agua);color:#fff;font-weight:600;cursor:pointer}
+button.simple{background:none;color:var(--suave);text-decoration:underline;padding:8px 0;font-weight:400}
+:focus-visible{outline:3px solid var(--agua);outline-offset:2px}
+.nivel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center;margin-top:20px}
+#botella{width:100%;max-height:62vh;display:block}
+#agua{transition:transform 1.2s ease}
+.antiguo #agua{opacity:.4}
+#ml{font-size:clamp(44px,13vw,104px);font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+#porcentaje{font-size:clamp(20px,5vw,32px)}
+.detalle{color:var(--suave);margin:8px 0 0}
+#historial{width:100%;height:160px;display:block}
+@media(prefers-reduced-motion:reduce){#agua{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Nivel de la botella</h1><span id="estado" role="status">Sin conectar</span></header>
+
+<form id="acceso" hidden>
+  <label>Usuario<input id="usuario" autocomplete="username" autocapitalize="none" value="lector" required></label>
+  <label>Contraseña<input id="clave" type="password" autocomplete="current-password" required></label>
+  <label class="fila"><input id="recordar" type="checkbox">Recordar en este dispositivo</label>
+  <button>Conectar</button>
+</form>
+
+<section id="panel" hidden>
+  <div class="nivel">
+    <svg id="botella" viewBox="0 0 280 420" role="img" aria-label="Botella con el nivel de agua">
+      <defs><clipPath id="dentro"><path d="M20 20H200V376Q200 400 176 400H44Q20 400 20 376Z"/></clipPath></defs>
+      <g clip-path="url(#dentro)"><g id="agua" transform="translate(0 0)" style="transform:translateY(400px)"><path d="M0 4Q30 -6 60 4T120 4T180 4T240 4V420H0Z" fill="var(--agua)"/></g></g>
+      <path d="M20 20V376Q20 400 44 400H176Q200 400 200 376V20" fill="none" stroke="var(--tinta)" stroke-width="6" stroke-linecap="round"/>
+      <g stroke="var(--suave)" stroke-width="2"><path d="M210 20h12M210 115h12M210 210h12M210 305h12"/></g>
+      <g fill="var(--suave)" font-size="15"><text x="228" y="25">100 %</text><text x="228" y="120">75 %</text><text x="228" y="215">50 %</text><text x="228" y="310">25 %</text></g>
+    </svg>
+    <div>
+      <div id="ml">--</div>
+      <div id="porcentaje"></div>
+      <p class="detalle" id="altura"></p>
+      <p class="detalle" id="hora">Esperando datos</p>
+    </div>
+  </div>
+  <h2>Desde que abriste la página</h2>
+  <svg id="historial" role="img" aria-label="Evolución del porcentaje de agua"></svg>
+  <button id="salir" class="simple" type="button">Desconectar y olvidar la contraseña</button>
+</section>
+</main>
+<script src="mqtt.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
