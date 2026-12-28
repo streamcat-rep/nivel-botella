@@ -1,6 +1,7 @@
 'use strict';
 const BROKER = 'wss://vf626416.aka.eu-central-1.emqxsl.com:8084/mqtt';
 const GUARDADO = 'botella-acceso';
+const HISTORIAL = 'https://raw.githubusercontent.com/streamcat-rep/nivel-botella/datos/historial.json';
 const ANTIGUO_MS = 20000; // La placa publica cada 5 s
 const MAX_PUNTOS = 2000;
 
@@ -11,6 +12,7 @@ let placa = '';       // online / offline
 let ultimo = 0;       // Hora del ultimo dato en directo
 let sensorOk = true;
 const puntos = [];
+let guardado = [];   // Lecturas que anota GitHub Actions cada 30 min
 
 function leerGuardado() {
   try { return JSON.parse(localStorage.getItem(GUARDADO)); } catch { return null; }
@@ -44,18 +46,47 @@ function pintarEstado() {
   if (ultimo) $('hora').textContent = 'Último dato: ' + new Date(ultimo).toLocaleTimeString('es-ES');
 }
 
-function pintarHistorial() {
-  const svg = $('historial'), w = svg.clientWidth, h = svg.clientHeight;
+function trazar(svg, puntos, corteMs, conFechas) {
+  const w = svg.clientWidth, h = svg.clientHeight - (conFechas ? 22 : 0);
   if (!w) return;
   const x0 = 44, y = p => 10 + (100 - p) * (h - 20) / 100;
   let dibujo = [0, 50, 100].map(p =>
     `<path d="M${x0} ${y(p)}H${w}" stroke="var(--linea)"/><text x="0" y="${y(p) + 5}" font-size="13" fill="var(--suave)">${p} %</text>`).join('');
-  if (puntos.length > 1) {
+  if (puntos.length) {
     const t0 = puntos[0].t, rango = puntos.at(-1).t - t0 || 1;
-    const linea = puntos.map(p => `${(x0 + (p.t - t0) / rango * (w - x0 - 4)).toFixed(1)},${y(p.v).toFixed(1)}`).join(' ');
-    dibujo += `<polyline points="${linea}" fill="none" stroke="var(--agua)" stroke-width="3" stroke-linejoin="round"/>`;
+    // Un hueco largo sin lecturas corta la linea en vez de inventarla
+    const linea = puntos.map((p, i) => `${i && p.t - puntos[i - 1].t <= corteMs ? 'L' : 'M'}${(x0 + 4 + (p.t - t0) / rango * (w - x0 - 8)).toFixed(1)} ${y(p.v).toFixed(1)}h0`).join('');
+    dibujo += `<path d="${linea}" fill="none" stroke="var(--agua)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
+    if (conFechas) {
+      dibujo += `<text x="${x0}" y="${h + 16}" font-size="13" fill="var(--suave)">${fechaCorta(t0)}</text>`;
+      if (puntos.length > 1) dibujo += `<text x="${w}" y="${h + 16}" font-size="13" text-anchor="end" fill="var(--suave)">${fechaCorta(puntos.at(-1).t)}</text>`;
+    }
   }
   svg.innerHTML = dibujo;
+}
+
+const fechaCorta = t => new Date(t).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const pintarHistorial = () => trazar($('historial'), puntos, ANTIGUO_MS, false);
+const pintarGuardado = () => trazar($('guardado'), guardado.filter(p => p.t > Date.now() - 7 * 864e5), 2 * 3600e3, true);
+
+async function cargarGuardado() {
+  try {
+    const r = await fetch(HISTORIAL);
+    if (!r.ok) throw new Error(r.status);
+    guardado = (await r.json()).map(d => ({ t: Date.parse(d.fecha), ml: d.ml, v: Math.min(100, Math.max(0, d.porcentaje)) }))
+      .filter(p => [p.t, p.ml, p.v].every(Number.isFinite));
+  } catch {
+    if (!guardado.length) $('aviso-guardado').textContent = 'No se pudo cargar el historial';
+    return;
+  }
+  $('aviso-guardado').textContent = 'Todavía no hay lecturas guardadas';
+  $('aviso-guardado').hidden = guardado.length > 0;
+  $('con-guardado').hidden = !guardado.length;
+  $('lecturas').innerHTML = guardado.map((p, i) => {
+    const cambio = i ? Math.round(p.ml - guardado[i - 1].ml) : 0;
+    return `<tr><td>${fechaCorta(p.t)}</td><td>${Math.round(p.ml)} ml</td><td>${cambio ? (cambio > 0 ? '+' : '−') + Math.abs(cambio) + ' ml' : '–'}</td></tr>`;
+  }).slice(-12).reverse().join('');
+  pintarGuardado();
 }
 
 function recibirDatos(texto, retenido) {
@@ -98,6 +129,7 @@ function conectar(usuario, clave, recordar) {
   cliente = c;
   pintarEstado();
   pintarHistorial();
+  cargarGuardado();
   c.on('connect', () => {
     conectado = true;
     if (recordar) guardar({ usuario, clave });
@@ -132,6 +164,8 @@ $('acceso').addEventListener('submit', e => {
 });
 $('salir').addEventListener('click', () => { desconectar(); guardar(null); mostrarAcceso(); });
 new ResizeObserver(pintarHistorial).observe($('historial'));
+new ResizeObserver(pintarGuardado).observe($('guardado'));
+setInterval(() => { if (cliente) cargarGuardado(); }, 10 * 60000);
 setInterval(pintarEstado, 2000);
 
 const previo = leerGuardado();

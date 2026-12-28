@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src data:; connect-src wss://vf626416.aka.eu-central-1.emqxsl.com:8084; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src data:; connect-src wss://vf626416.aka.eu-central-1.emqxsl.com:8084 https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">
 <title>Nivel de la botella</title>
 <style>
 :root{color-scheme:light dark;--fondo:light-dark(#fff,#071a26);--tinta:light-dark(#08263a,#e8f4fb);--suave:light-dark(#4b6677,#9dbccd);--linea:light-dark(#c4d6e0,#24465a);--agua:light-dark(#0a84c9,#1f9be0);--aviso:light-dark(#b3380a,#ff9a6b)}
@@ -32,7 +32,13 @@ button.simple{background:none;color:var(--suave);text-decoration:underline;paddi
 #ml{font-size:clamp(44px,13vw,104px);font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
 #porcentaje{font-size:clamp(20px,5vw,32px)}
 .detalle{color:var(--suave);margin:8px 0 0}
-#historial{width:100%;height:160px;display:block}
+#historial,#guardado{width:100%;height:160px;display:block}
+#guardado{height:200px}
+table{width:100%;max-width:480px;border-collapse:collapse;margin-top:16px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:6px 0;border-bottom:1px solid var(--linea)}
+th{font-weight:400;color:var(--suave)}
+th:first-child,td:first-child{text-align:left}
+a{color:inherit}
 @media(prefers-reduced-motion:reduce){#agua{transition:none}}
 </style>
 </head>
@@ -65,6 +71,13 @@ button.simple{background:none;color:var(--suave);text-decoration:underline;paddi
   </div>
   <h2>Desde que abriste la página</h2>
   <svg id="historial" role="img" aria-label="Evolución del porcentaje de agua"></svg>
+  <h2>Últimos 7 días</h2>
+  <p class="detalle" id="aviso-guardado">Cargando el historial…</p>
+  <div id="con-guardado" hidden>
+    <svg id="guardado" role="img" aria-label="Porcentaje de agua en los últimos 7 días"></svg>
+    <table><thead><tr><th>Fecha y hora</th><th>Volumen</th><th>Cambio</th></tr></thead><tbody id="lecturas"></tbody></table>
+  </div>
+  <p class="detalle">Una lectura cada 30 minutos, aproximadamente. <a href="https://github.com/streamcat-rep/nivel-botella/blob/datos/historial.json">Ver el historial completo en JSON</a></p>
   <button id="salir" class="simple" type="button">Desconectar y olvidar la contraseña</button>
 </section>
 </main>
