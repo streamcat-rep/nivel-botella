@@ -27,8 +27,8 @@ function fechaLocal(d) {
 
 async function anotar(d) {
   const previo = fs.existsSync(archivo) ? JSON.parse(fs.readFileSync(archivo, 'utf8')) : [];
-  let lista;
-  try { lista = await descifrar(previo, username, password); }
+  let lista; // Una lista sin cifrar es de antes de que se cifrara: se conserva
+  try { lista = Array.isArray(previo) ? previo : await descifrar(previo, username, password); }
   catch { terminar(1, '::error::El historial está cifrado con otras credenciales: no se toca (ver README)'); }
   const lectura = { fecha: fechaLocal(new Date()), ml: Math.round(d.ml), porcentaje: Math.round(d.porcentaje * 10) / 10, agua_cm: d.agua_cm };
   lista.push(lectura);
