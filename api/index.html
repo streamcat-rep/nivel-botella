@@ -24,6 +24,11 @@ input[type=checkbox]{width:20px;height:20px}
 button{font:inherit;min-height:44px;padding:8px 18px;border:0;border-radius:8px;background:var(--agua);color:#fff;font-weight:600;cursor:pointer}
 button:disabled{opacity:.6}
 button.simple{background:none;color:var(--suave);text-decoration:underline;padding:8px 0;font-weight:400}
+.filtro{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:end;margin-top:24px}
+.filtro label{flex:0 1 170px}
+.atajos{display:flex;flex-wrap:wrap;gap:8px}
+.atajos button{background:none;color:inherit;border:1px solid var(--linea);padding:8px 14px;font-weight:400}
+.atajos button[aria-pressed=true]{border-color:var(--agua);background:var(--agua);color:#fff;font-weight:600}
 .acciones{display:flex;flex-wrap:wrap;gap:8px 16px;margin:20px 0 12px}
 pre{margin:0;padding:16px;border:1px solid var(--linea);border-radius:8px;overflow:auto;max-height:70vh;font:14px/1.6 ui-monospace,Consolas,monospace}
 :focus-visible{outline:3px solid var(--agua);outline-offset:2px}
@@ -40,12 +45,17 @@ pre{margin:0;padding:16px;border:1px solid var(--linea);border-radius:8px;overfl
   <button id="entrar">Ver el JSON</button>
 </form>
 <section id="resultado" hidden>
-  <div class="acciones"><button id="descargar" type="button">Descargar historial.json</button><button id="salir" class="simple" type="button">Salir y olvidar la contraseña</button></div>
+  <div class="filtro" role="group" aria-label="Filtrar por fecha">
+    <label>Desde<input id="desde" type="date"></label>
+    <label>Hasta<input id="hasta" type="date"></label>
+    <div class="atajos"><button type="button" data-dias="0">Hoy</button><button type="button" data-dias="6">7 días</button><button type="button" data-dias="29">30 días</button><button type="button" data-dias="">Todo</button></div>
+  </div>
+  <div class="acciones"><button id="descargar" type="button">Descargar JSON</button><button id="salir" class="simple" type="button">Salir y olvidar la contraseña</button></div>
   <pre id="json" tabindex="0" aria-label="Historial en JSON"></pre>
 </section>
 <p><a href="../">Volver al panel</a></p>
 </main>
 <script src="../cifrado.js?v=3"></script>
-<script src="api.js?v=3"></script>
+<script src="api.js?v=4"></script>
 </body>
 </html>

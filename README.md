@@ -8,7 +8,7 @@ Web: <https://streamcat-rep.github.io/nivel-botella/>
 
 Cada 30 minutos, GitHub Actions lee el nivel actual y lo añade a `historial.json`, en la rama `datos`. El archivo está **cifrado** con el usuario y la contraseña del panel (PBKDF2 y AES-GCM).
 
-Para verlo o descargarlo: <https://streamcat-rep.github.io/nivel-botella/api/>, con las mismas credenciales. La página lo descifra en el navegador. Cada lectura es así:
+Para verlo o descargarlo: <https://streamcat-rep.github.io/nivel-botella/api/>, con las mismas credenciales. La página lo descifra en el navegador y permite filtrar por fecha, también desde la dirección: `/api/?desde=2026-12-01&hasta=2026-12-31` (los dos días incluidos). Cada lectura es así:
 
 ```json
 {"fecha":"2026-12-28T18:37:05+01:00","ml":750,"porcentaje":50,"agua_cm":12.5}
