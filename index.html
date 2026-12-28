@@ -77,11 +77,12 @@ a{color:inherit}
     <svg id="guardado" role="img" aria-label="Porcentaje de agua en los últimos 7 días"></svg>
     <table><thead><tr><th>Fecha y hora</th><th>Volumen</th><th>Cambio</th></tr></thead><tbody id="lecturas"></tbody></table>
   </div>
-  <p class="detalle">Una lectura cada 30 minutos, aproximadamente. <a href="https://github.com/streamcat-rep/nivel-botella/blob/datos/historial.json">Ver el historial completo en JSON</a></p>
+  <p class="detalle">Una lectura cada 30 minutos, aproximadamente. <a href="api/">Ver el historial completo en JSON</a></p>
   <button id="salir" class="simple" type="button">Desconectar y olvidar la contraseña</button>
 </section>
 </main>
 <script src="mqtt.min.js"></script>
+<script src="cifrado.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -1,8 +1,9 @@
 'use strict';
-// Lee el nivel actual por MQTT y lo añade a un JSON. Lo ejecuta GitHub Actions cada 30 minutos.
+// Lee el nivel actual por MQTT y lo añade a un JSON cifrado. Lo ejecuta GitHub Actions cada 30 minutos.
 // Uso: node registrar.cjs ruta/historial.json   (antes, npm ci)
 const fs = require('node:fs');
 const mqtt = require('mqtt');
+const { cifrar, descifrar } = require('./cifrado.js');
 
 const BROKER = process.env.MQTT_BROKER || 'wss://vf626416.aka.eu-central-1.emqxsl.com:8084/mqtt';
 const ESPERA_MS = Number(process.env.ESPERA_MS) || 40000; // La placa publica cada 5 s
@@ -24,13 +25,15 @@ function fechaLocal(d) {
   return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}:${p.second}${p.timeZoneName.replace('GMT', '') || '+00:00'}`;
 }
 
-function anotar(d) {
-  const lista = fs.existsSync(archivo) ? JSON.parse(fs.readFileSync(archivo, 'utf8')) : [];
-  if (!Array.isArray(lista)) throw new Error(`${archivo} no contiene una lista`);
+async function anotar(d) {
+  const previo = fs.existsSync(archivo) ? JSON.parse(fs.readFileSync(archivo, 'utf8')) : [];
+  let lista;
+  try { lista = await descifrar(previo, username, password); }
+  catch { terminar(1, '::error::El historial está cifrado con otras credenciales: no se toca (ver README)'); }
   const lectura = { fecha: fechaLocal(new Date()), ml: Math.round(d.ml), porcentaje: Math.round(d.porcentaje * 10) / 10, agua_cm: d.agua_cm };
   lista.push(lectura);
-  fs.writeFileSync(archivo, '[\n' + lista.map(x => JSON.stringify(x)).join(',\n') + '\n]\n');
-  terminar(0, 'Anotado: ' + JSON.stringify(lectura));
+  fs.writeFileSync(archivo, JSON.stringify(await cifrar(lista, username, password, previo.sal)) + '\n');
+  terminar(0, `Anotada la lectura número ${lista.length}`); // Los registros de Actions son publicos: sin valores
 }
 
 if (!username || !password) terminar(0, '::warning::Faltan los secretos MQTT_USUARIO y MQTT_CLAVE: no se anota nada');
@@ -49,11 +52,12 @@ cliente.on('connect', () => {
 cliente.on('error', e => {
   if ([4, 5, 134, 135].includes(e.code)) terminar(1, '::error::Usuario o contraseña incorrectos');
 });
+let anotando = false;
 cliente.on('message', (topic, contenido, paquete) => {
-  if (paquete.retain) return; // Puede ser antiguo: solo vale un dato en directo
+  if (paquete.retain || anotando) return; // Puede ser antiguo: solo vale un dato en directo
   let d;
   try { d = JSON.parse(contenido.toString()); } catch { return; }
-  if (d?.ok === true && [d.ml, d.porcentaje, d.agua_cm].every(Number.isFinite)) anotar(d);
+  if (d?.ok === true && [d.ml, d.porcentaje, d.agua_cm].every(Number.isFinite)) { anotando = true; anotar(d); }
 });
 setTimeout(() => conectado
   ? terminar(0, '::warning::La placa no envía lecturas válidas: no se anota nada')

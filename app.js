@@ -12,6 +12,7 @@ let placa = '';       // online / offline
 let ultimo = 0;       // Hora del ultimo dato en directo
 let sensorOk = true;
 const puntos = [];
+let acceso = null;     // Credenciales en uso: tambien descifran el historial
 let guardado = [];   // Lecturas que anota GitHub Actions cada 30 min
 
 function leerGuardado() {
@@ -70,13 +71,16 @@ const pintarHistorial = () => trazar($('historial'), puntos, ANTIGUO_MS, false);
 const pintarGuardado = () => trazar($('guardado'), guardado.filter(p => p.t > Date.now() - 7 * 864e5), 2 * 3600e3, true);
 
 async function cargarGuardado() {
+  const mio = acceso;
   try {
     const r = await fetch(HISTORIAL);
     if (!r.ok) throw new Error(r.status);
-    guardado = (await r.json()).map(d => ({ t: Date.parse(d.fecha), ml: d.ml, v: Math.min(100, Math.max(0, d.porcentaje)) }))
+    const lista = await descifrar(await r.json(), mio.usuario, mio.clave);
+    if (mio !== acceso) return;
+    guardado = lista.map(d => ({ t: Date.parse(d.fecha), ml: d.ml, v: Math.min(100, Math.max(0, d.porcentaje)) }))
       .filter(p => [p.t, p.ml, p.v].every(Number.isFinite));
   } catch {
-    if (!guardado.length) $('aviso-guardado').textContent = 'No se pudo cargar el historial';
+    if (mio === acceso && !guardado.length) $('aviso-guardado').textContent = 'No se pudo cargar el historial';
     return;
   }
   $('aviso-guardado').textContent = 'Todavía no hay lecturas guardadas';
@@ -112,6 +116,8 @@ function recibirDatos(texto, retenido) {
 }
 
 function desconectar() {
+  acceso = null;
+  guardado = [];
   if (cliente) cliente.end(true);
   cliente = null;
   conectado = false;
@@ -129,6 +135,7 @@ function conectar(usuario, clave, recordar) {
   cliente = c;
   pintarEstado();
   pintarHistorial();
+  acceso = { usuario, clave };
   cargarGuardado();
   c.on('connect', () => {
     conectado = true;

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src data:; connect-src https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">
+<title>Historial en JSON</title>
+<style>
+:root{color-scheme:light dark;--fondo:light-dark(#fff,#071a26);--tinta:light-dark(#08263a,#e8f4fb);--suave:light-dark(#4b6677,#9dbccd);--linea:light-dark(#c4d6e0,#24465a);--agua:light-dark(#0a6fa8,#1f7fb8);--aviso:light-dark(#b3380a,#ff9a6b)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--fondo);color:var(--tinta);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:960px;margin:auto;padding:24px 16px 40px}
+h1{font-size:26px;line-height:1.1;margin:0 0 6px}
+a{color:inherit}
+#estado{color:var(--suave);margin:0}
+#estado.aviso{color:var(--aviso);font-weight:600}
+form{max-width:360px;margin:32px 0;display:grid;gap:14px}
+label{display:grid;gap:4px}
+label.fila{display:flex;gap:10px;align-items:center}
+input:not([type=checkbox]){font:inherit;padding:10px 12px;border:1px solid var(--linea);border-radius:8px;background:transparent;color:inherit}
+input[type=checkbox]{width:20px;height:20px}
+button{font:inherit;min-height:44px;padding:8px 18px;border:0;border-radius:8px;background:var(--agua);color:#fff;font-weight:600;cursor:pointer}
+button:disabled{opacity:.6}
+button.simple{background:none;color:var(--suave);text-decoration:underline;padding:8px 0;font-weight:400}
+.acciones{display:flex;flex-wrap:wrap;gap:8px 16px;margin:20px 0 12px}
+pre{margin:0;padding:16px;border:1px solid var(--linea);border-radius:8px;overflow:auto;max-height:70vh;font:14px/1.6 ui-monospace,Consolas,monospace}
+:focus-visible{outline:3px solid var(--agua);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<h1>Historial en JSON</h1>
+<p id="estado" role="status">Entra con el mismo usuario y contraseña que en el panel</p>
+<form id="acceso" hidden>
+  <label>Usuario<input id="usuario" autocomplete="username" autocapitalize="none" value="lector" required></label>
+  <label>Contraseña<input id="clave" type="password" autocomplete="current-password" required></label>
+  <label class="fila"><input id="recordar" type="checkbox">Recordar en este dispositivo</label>
+  <button id="entrar">Ver el JSON</button>
+</form>
+<section id="resultado" hidden>
+  <div class="acciones"><button id="descargar" type="button">Descargar historial.json</button><button id="salir" class="simple" type="button">Salir y olvidar la contraseña</button></div>
+  <pre id="json" tabindex="0" aria-label="Historial en JSON"></pre>
+</section>
+<p><a href="../">Volver al panel</a></p>
+</main>
+<script src="../cifrado.js"></script>
+<script src="api.js"></script>
+</body>
+</html>
