@@ -73,7 +73,7 @@ const pintarGuardado = () => trazar($('guardado'), guardado.filter(p => p.t > Da
 async function cargarGuardado() {
   const mio = acceso;
   try {
-    const r = await fetch(HISTORIAL);
+    const r = await fetch(HISTORIAL, { cache: 'no-cache' });
     if (!r.ok) throw new Error(r.status);
     const lista = await descifrar(await r.json(), mio.usuario, mio.clave);
     if (mio !== acceso) return;

@@ -13,11 +13,12 @@ async function abrir(usuario, clave, recordar) {
   estado('Descifrando el historial…');
   $('acceso').hidden = false;
   try {
-    const r = await fetch(HISTORIAL).catch(() => null);
+    const r = await fetch(HISTORIAL, { cache: 'no-cache' }).catch(() => null);
     if (!r?.ok) return estado('No se pudo descargar el historial', true);
     const sobre = await r.json();
+    if (Array.isArray(sobre) && sobre.length) return estado('GitHub aún sirve una copia antigua del historial. Prueba en unos minutos', true);
     let lista;
-    try { lista = await descifrar(sobre, usuario, clave); } catch { return estado('Usuario o contraseña incorrectos', true); }
+    try { lista = await descifrar(sobre, usuario, clave); } catch { return estado('Estas credenciales no abren el historial. Tienen que ser las mismas que los secretos MQTT_USUARIO y MQTT_CLAVE de GitHub', true); }
     if (!lista.length) return estado('Todavía no hay lecturas guardadas');
     if (recordar) try { localStorage.setItem(GUARDADO, JSON.stringify({ usuario, clave })); } catch { /* Navegacion privada */ }
     $('clave').value = '';
