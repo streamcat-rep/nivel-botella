@@ -1,0 +1,12 @@
+# Prueba temporal: comprobar si GitHub lanza los cron en este repo. Se puede borrar.
+name: Prueba cron
+on:
+  schedule:
+    - cron: '*/5 * * * *' # El mínimo que permite GitHub
+permissions: {}
+jobs:
+  prueba:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: echo "Lanzado por ${{ github.event_name }} a las $(date -u +%FT%TZ)"
