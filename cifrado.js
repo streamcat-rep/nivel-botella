@@ -28,5 +28,16 @@ async function descifrar(sobre, usuario, clave) {
   return JSON.parse(new TextDecoder().decode(claro));
 }
 
+// La API de GitHub da la version actual (60 consultas por hora). La direccion raw
+// puede servir copias de hace varios minutos: solo se usa si la API falla.
+async function bajarHistorial() {
+  const r = await fetch('https://api.github.com/repos/streamcat-rep/nivel-botella/contents/historial.json?ref=datos',
+    { cache: 'no-cache', headers: { Accept: 'application/vnd.github.raw+json' } }).catch(() => null);
+  if (r?.ok) return r.json();
+  const s = await fetch('https://raw.githubusercontent.com/streamcat-rep/nivel-botella/datos/historial.json', { cache: 'no-cache' });
+  if (!s.ok) throw new Error(s.status);
+  return s.json();
+}
+
 const enTexto = lista => lista.length ? '[\n' + lista.map(x => JSON.stringify(x)).join(',\n') + '\n]\n' : '[]\n';
 if (typeof module !== 'undefined') module.exports = { cifrar, descifrar };

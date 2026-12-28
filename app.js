@@ -1,7 +1,6 @@
 'use strict';
 const BROKER = 'wss://vf626416.aka.eu-central-1.emqxsl.com:8084/mqtt';
 const GUARDADO = 'botella-acceso';
-const HISTORIAL = 'https://raw.githubusercontent.com/streamcat-rep/nivel-botella/datos/historial.json';
 const ANTIGUO_MS = 20000; // La placa publica cada 5 s
 const MAX_PUNTOS = 2000;
 
@@ -73,9 +72,7 @@ const pintarGuardado = () => trazar($('guardado'), guardado.filter(p => p.t > Da
 async function cargarGuardado() {
   const mio = acceso;
   try {
-    const r = await fetch(HISTORIAL, { cache: 'no-cache' });
-    if (!r.ok) throw new Error(r.status);
-    const lista = await descifrar(await r.json(), mio.usuario, mio.clave);
+    const lista = await descifrar(await bajarHistorial(), mio.usuario, mio.clave);
     if (mio !== acceso) return;
     guardado = lista.map(d => ({ t: Date.parse(d.fecha), ml: d.ml, v: Math.min(100, Math.max(0, d.porcentaje)) }))
       .filter(p => [p.t, p.ml, p.v].every(Number.isFinite));

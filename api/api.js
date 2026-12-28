@@ -1,5 +1,4 @@
 'use strict';
-const HISTORIAL = 'https://raw.githubusercontent.com/streamcat-rep/nivel-botella/datos/historial.json';
 const GUARDADO = 'botella-acceso'; // El mismo acceso recordado que usa el panel
 const $ = id => document.getElementById(id);
 
@@ -13,9 +12,8 @@ async function abrir(usuario, clave, recordar) {
   estado('Descifrando el historial…');
   $('acceso').hidden = false;
   try {
-    const r = await fetch(HISTORIAL, { cache: 'no-cache' }).catch(() => null);
-    if (!r?.ok) return estado('No se pudo descargar el historial', true);
-    const sobre = await r.json();
+    const sobre = await bajarHistorial().catch(() => null);
+    if (!sobre) return estado('No se pudo descargar el historial', true);
     if (Array.isArray(sobre) && sobre.length) return estado('GitHub aún sirve una copia antigua del historial. Prueba en unos minutos', true);
     let lista;
     try { lista = await descifrar(sobre, usuario, clave); } catch { return estado('Estas credenciales no abren el historial. Tienen que ser las mismas que los secretos MQTT_USUARIO y MQTT_CLAVE de GitHub', true); }
